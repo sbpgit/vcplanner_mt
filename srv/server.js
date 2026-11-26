@@ -7,11 +7,11 @@ const bodyParser = require('body-parser')
 const registerUpsert  = require('../srv/lib/upsert')
 const jwt = require("jsonwebtoken");
 cloudSdkUtil.setGlobalLogLevel('debug');
-// const {
-//     fetchLicense,
-//     getTenantId,
-//     validateTenantLicense
-// } = require("./lib/license-middleware");
+const {
+    fetchLicense,
+    getTenantId,
+    validateTenantLicense
+} = require("./lib/license-middleware");
 
 cds.on("bootstrap", app => {
 
@@ -29,59 +29,59 @@ cds.on("bootstrap", app => {
       
     });
     app.use(proxy());
-    // app.use(async (req, res, next) => {
-    //     // console.log("INCOMING REQUEST:", {
-    //     //     method: req.method,
-    //     //     url: req.originalUrl,
-    //     //     requestId: req.headers["x-correlationid"] ||
-    //     //                req.headers["x-request-id"]
-    //     // });
+    app.use(async (req, res, next) => {
+        // console.log("INCOMING REQUEST:", {
+        //     method: req.method,
+        //     url: req.originalUrl,
+        //     requestId: req.headers["x-correlationid"] ||
+        //                req.headers["x-request-id"]
+        // });
 
-    //     // // if (shouldSkipLicenseValidation(req)) {
-    //     // //     return next();
-    //     // // }
-    //     if (!shouldCheckLicense(req)) return next();
+        // // if (shouldSkipLicenseValidation(req)) {
+        // //     return next();
+        // // }
+        if (!shouldCheckLicense(req)) return next();
 
-    //         try {
+            try {
 
-    //             const now = new Date();     
-    //             const tenantId = req.authInfo?.getZoneId?.()
-    //                 || getTenantId(req);
+                const now = new Date();     
+                const tenantId = req.authInfo?.getZoneId?.()
+                    || getTenantId(req);
 
-    //             if (!tenantId) {
-    //                 // // return res.status(403).json({
-    //                 // //     error: 'Unable to identify tenant'
-    //                 // // });
-    //                 // console.log("Unable to identify tenant id");
-    //             }
+                if (!tenantId) {
+                    // // return res.status(403).json({
+                    // //     error: 'Unable to identify tenant'
+                    // // });
+                    // console.log("Unable to identify tenant id");
+                }
 
-    //             const license =
-    //                 await validateTenantLicense(tenantId);
+                const license =
+                    await validateTenantLicense(tenantId);
 
-    //             if (!license.valid) {
-    //                 // // return res.status(403).json({
-    //                 // //     error: 'LICENSE_INVALID',
-    //                 // //     message: license.message
-    //                 // // });
-    //                 // console.log("Licensing Service error", license.valid);
-    //             }
+                if (!license.valid) {
+                    // // return res.status(403).json({
+                    // //     error: 'LICENSE_INVALID',
+                    // //     message: license.message
+                    // // });
+                    // console.log("Licensing Service error", license.valid);
+                }
 
-    //             next();
+                next();
 
-    //         } catch (error) {
+            } catch (error) {
 
-    //             console.error(
-    //                 'License validation failed:',
-    //                 error.message
-    //             );
+                console.error(
+                    'License validation failed:',
+                    error.message
+                );
 
-    //             // return res.status(503).json({
-    //             //     error: 'LICENSE_VALIDATION_UNAVAILABLE',
-    //             //     message: 'Unable to validate license'
-    //             // });
-    //             next();
-    //         }
-    //     });
+                // return res.status(503).json({
+                //     error: 'LICENSE_VALIDATION_UNAVAILABLE',
+                //     message: 'Unable to validate license'
+                // });
+                next();
+            }
+        });
     app.use(bodyParser.json({ limit: '100mb' }))
     app.use(bodyParser.urlencoded({ extended: true, limit: '100mb' }))
 });

@@ -1121,7 +1121,7 @@ module.exports = cds.service.impl(async function () {
                             INNER JOIN V_PARTIALPRODCHAR
                             ON CP_IBPCHAR_PS.PRODUCT_ID = V_PARTIALPRODCHAR.REF_PRODID
                             AND CP_IBPCHAR_PS.CHAR_NUM = V_PARTIALPRODCHAR.CHAR_NUM
-                            WHERE CHAR_TYPE = 'P'
+                            WHERE CP_IBPCHAR_PS.CHAR_TYPE = 'P'
                         AND CP_IBPCHAR_PS.PRODUCT_ID = '${lipartialprod[iPartial].REF_PRODID}'  
                         AND V_PARTIALPRODCHAR.PRODUCT_ID = '${lipartialprod[iPartial].PRODUCT_ID}'  
                         ORDER BY SEQUENCE`);
@@ -2197,7 +2197,7 @@ module.exports = cds.service.impl(async function () {
                 "PLANNING_STRATEGY": lilocprod[i].PLANNING_STRATEGY,
                 "PLUNITID": '',
                 "PROCUREMENT_TYPE": lilocprod[i].PROCUREMENT_TYPE,
-                "LOT_SIZE": lilocprod[i].LOT_SIZE.toString(),
+                "LOT_SIZE": lilocprod[i].LOT_SIZE == null ? '0':lilocprod[i].LOT_SIZE.toString(),
                 "FACTORY_LOC": lilocprod[i].FACTORY_LOC,
                 "MRP_GROUP": lilocprod[i].MRP_GROUP ,
                 "MRP_TYPE" : lilocprod[i].MRP_TYPE ,
@@ -5942,7 +5942,7 @@ this.on("generateFDemandQty", async (request) => {
         let message = "Started importing IBP Future Demand and Characteristic Plan";
         let res = request._.req.res;
          let lilocProdReq = JSON.parse(request.data.LocProdData);
-        let req = [];
+          let req = [];
         let aDates = [], oDates = {};
          let QuantityField = '';
          let tempweek = '';

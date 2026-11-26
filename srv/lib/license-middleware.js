@@ -110,14 +110,14 @@ async function validateTenantLicense(tenantId) {
     const now = Date.now();
     let cached = licenseCache.get(tenantId);
 
-     console.log("Tenant ID:", tenantId);
-    console.log("Cached entry exists:", !!cached);
-    console.log("Cached expiry:", cached?.expiresAt);
-    console.log("Current time:", now);
-    console.log("Cache is valid:", !!cached && cached.expiresAt > now);
+    //  console.log("Tenant ID:", tenantId);
+    // console.log("Cached entry exists:", !!cached);
+    // console.log("Cached expiry:", cached?.expiresAt);
+    // console.log("Current time:", now);
+    // console.log("Cache is valid:", !!cached && cached.expiresAt > now);
 
     if (cached && cached.expiresAt > now) {
-        console.log("Returning cached license result");
+        // console.log("Returning cached license result");
         return cached.result;
     }
 
