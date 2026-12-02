@@ -3192,13 +3192,13 @@ class AssemblyReq {
             GenF.log(oResponse.sMessage);
             return oResponse;
         }
-        if(aUniqueData.length>0){
-            aUniqueData.forEach(u=>{
-                if(isNaN(u.CHAR_VALUE) == false){//If numeric type,remove 0 after decimals
-                    u.CHAR_VALUE =  u.CHAR_VALUE.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
-                }
-            })
-        }
+        // if(aUniqueData.length>0){
+        //     aUniqueData.forEach(u=>{
+        //         if(isNaN(u.CHAR_VALUE) == false){//If numeric type,remove 0 after decimals
+        //             u.CHAR_VALUE =  u.CHAR_VALUE.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+        //         }
+        //     })
+        // }
          //Get Procedure Characteristics
         let aPChar = await cds.run(`SELECT * FROM "CP_PROCEDURE_CHAR"`);
         const oPChar = {};

@@ -13964,21 +13964,21 @@ module.exports = (srv) => {
     })
     srv.on("getForecastCIRTel", async (req) => {
         // req.data = {
-        //     LOCATION_ID: '["MFC1"]',
-        //     PLANNING_LOC: '[{"DEMAND_LOC":"PFC1","PLANNING_LOC":"PFC1"}]',
-        //     UNIQUE_ID: "[]",
-        //     PRODUCT_ID: '["A61A_NEW","A61A_P"]',
+        //     LOCATION_ID: '["2000"]',
+        //     PLANNING_LOC: '[]',
+        //     UNIQUE_ID: "[58,72,68,40,74,50,70,42,48,56,44,38,52,54,46,36,76]",
+        //     PRODUCT_ID: '["000000000000000004"]',
         //     VERSION: '["__BASELINE"]',
         //     SCENARIO: '["_PLAN"]',
-        //     FROMDATE: "2025-07-25",
-        //     TODATE: "2027-07-24",
+        //     FROMDATE: "2026-11-22",
+        //     TODATE: "2026-11-29",
         //     MODEL_VERSION: "Active",
         //     weekType: "tel",
         // };
         const objCIR = new CIRService();
         let oCIRData = {};
         oCIRData = await objCIR.getForeCastCIRData(req);
-
+        
         const {
             FROMDATE: vDateFrom,
             TODATE: vDateTo,
@@ -13987,6 +13987,8 @@ module.exports = (srv) => {
         } = req.data;
         const aUniqueID = JSON.parse(UNIQUE_ID);
         const { liCIRQty, liUniqueId, liSalesH } = oCIRData;
+        
+        let aFacLoc = req.data.PLANNING_LOC === '[]' ? JSON.parse(req.data.LOCATION_ID)[0] : '' ;
         let CIR_IDS = [];
         // const CIR_IDS = liCIRQty.map(
         //     ({
@@ -14138,8 +14140,9 @@ module.exports = (srv) => {
                     displayWeekDate =
                         weekType === "cal" ? weekObj.CALENDAR_WEEK : weekObj.TELESCOPIC_WEEK;
                 }
-
-                const groupKey = `${uniqueItem.DEMAND_LOC}|${uniqueItem.PRODUCT_ID}|${uniqueItem.VERSION}|${uniqueItem.SCENARIO}`;
+                let location = aFacLoc == '' ? uniqueItem.DEMAND_LOC : aFacLoc;
+                const groupKey = `${location}|${uniqueItem.PRODUCT_ID}|${uniqueItem.VERSION}|${uniqueItem.SCENARIO}`;
+                // const groupKey = `${uniqueItem.DEMAND_LOC}|${uniqueItem.PRODUCT_ID}|${uniqueItem.VERSION}|${uniqueItem.SCENARIO}`;
 
                 if (!resultData[displayWeekDate]) {
                     resultData[displayWeekDate] = {};
@@ -14155,6 +14158,7 @@ module.exports = (srv) => {
                             DEMANDLOC_DESC: uniqueItem.DEMANDLOC_DESC,
                             VERSION_NAME: uniqueItem.VERSION_NAME,
                             SCENARIO_NAME: uniqueItem.SCENARIO_NAME,
+                            FACTORY_LOC: aFacLoc
                         },
                         data: {},
                     };
@@ -14953,6 +14957,57 @@ module.exports = (srv) => {
         }
 
     });
+
+    srv.on('generateSalesForecasetAnalysis', async (req, res) => {
+        let getPalProfiles = await cds.run(`SELECT DISTINCT PROFILE,METHOD  FROM CP_PAL_PROFILEMETH_PARA WHERE TYPE = 'P';`)
+        try {
+
+            if (getPalProfiles.length > 0) {
+
+                for (let index = 0; index < getPalProfiles.length; index++) {
+                    const { PROFILE, METHOD } = getPalProfiles[index];
+
+                    console.log(`Processing Profile: ${PROFILE}`)
+
+                    try {
+                        let { PRODUCT_ID, LOCATION_ID } = req.data;
+
+                        console.log(`LOCATION ID : ${LOCATION_ID} and PRODUCT ID : ${PRODUCT_ID}`)
+                        if (METHOD == "AES") {
+                            let getWeekCounts = '6'
+                             await DataClassificationFunc.RunPalProcedure(PROFILE, req, getWeekCounts, LOCATION_ID, PRODUCT_ID)
+                        }
+                        if (METHOD == "CROSTON") {
+                            let getWeekCount = '6'
+                             await DataClassificationFunc.runCrostonTSB(PROFILE, req, getWeekCount, LOCATION_ID, PRODUCT_ID)
+                        }
+                        if (METHOD == "SEASONALDECOMPOSITION") {
+                            let getWeekCount = '6'
+                            await DataClassificationFunc.runSEASONALDECOMPOSITION(PROFILE, req, getWeekCount, LOCATION_ID, PRODUCT_ID)
+                        }
+
+
+                    } catch (error) {
+                        console.log(error.message)
+                    }
+
+                }
+
+                req.reply({
+                          statusCode: 200,
+                    Message: 'No Profile are Existing to Forecast'
+                })
+
+            } else {
+                req.reply({
+                    statusCode: 200,
+                    Message: 'No Profile are Existing to Forecast'
+                })
+            }
+        } catch (error) {
+            console.log(error.message)
+        }
+    })
 
     // srv.on("genSeedOrders", async (req) => {
     //     let vDateFrom = req.data.FROMDATE;
@@ -15882,7 +15937,8 @@ module.exports = (srv) => {
         let id = uuidv1();
         let values = [];
         let message = "Started Generating BOM UID Mapping";
-        let res = req._.req.res;
+        // let res = req._.req.res;
+        let res = req._?.req?.res;
         let oResponse = {};
         let iCounter = 0, sMessage = "";
         let count = 0;

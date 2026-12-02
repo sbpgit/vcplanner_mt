@@ -2136,8 +2136,8 @@ module.exports = cds.service.impl(async function () {
             // lilocprod = await obibpfucntions.getLocProdAlternateLoc(req.data.LOCATION_ID, req.data.LOCATION_ID, lilocprod);
             // lilocprod = await obibpfucntions.getLocProdAlternateLoc('1900','1900', lilocprod);
             lilocprod = await cds.run(
-                `SELECT LOCATION_ID,
-                        FACTORY_LOC,
+                `SELECT LOCATION_ID AS FACTORY_LOC,
+                        FACTORY_LOC AS LOCATION_ID,
                         DUMMY_PRODUCTID AS PRODUCT_ID,
                         '' AS LOTSIZE_KEY,
                         '0' AS LOT_SIZE,
@@ -9224,13 +9224,13 @@ console.log("aDates", aDates);
             values
         });
 
-    //    let oProducts = [];
-    //     for(var i=0; i<lilocProd.length; i++){
-    //         oProducts.push(lilocProd[i].PRODUCT_ID);
-    //     }
-         let sProducts = lilocProd.PRODUCT_ID.map(id => `'${id}'`).join(', ');
-         console.log(sProducts);
-      
+        //    let oProducts = [];
+        //     for(var i=0; i<lilocProd.length; i++){
+        //         oProducts.push(lilocProd[i].PRODUCT_ID);
+        //     }
+        let sProducts = lilocProd.PRODUCT_ID.map(id => `'${id}'`).join(', ');
+        console.log(sProducts);
+
         // // let liactcomp = await cds.run(
         // //     `
         // //     SELECT  
@@ -9246,18 +9246,18 @@ console.log("aDates", aDates);
         // //             WHEN A.LOCATION_ID <> A.FACTORY_LOC 
         // //             THEN
         // //             CONCAT(
-		// // 			    CONCAT(A."FACTORY_LOC", '_'),
-		// // 			    UPPER(
-		// // 			        (SELECT MAX(DUMMY_PRODUCTID)
-		// // 			         FROM CP_DUMMY_PRODUCT_LOC D
-		// // 			         WHERE D."LOCATION_ID" = A."FACTORY_LOC"
-		// // 			           AND D."PRODUCT_ID" = A."PRODUCT_ID")
-		// // 			    )
-		// // 			) 
-		// // 		     ELSE 
-		// // 			     CONCAT(CONCAT(A.FACTORY_LOC,'_'), A.REF_PRODID)
-		// // 			 END
-		// // 			AS "SOURCE_ID",
+        // // 			    CONCAT(A."FACTORY_LOC", '_'),
+        // // 			    UPPER(
+        // // 			        (SELECT MAX(DUMMY_PRODUCTID)
+        // // 			         FROM CP_DUMMY_PRODUCT_LOC D
+        // // 			         WHERE D."LOCATION_ID" = A."FACTORY_LOC"
+        // // 			           AND D."PRODUCT_ID" = A."PRODUCT_ID")
+        // // 			    )
+        // // 			) 
+        // // 		     ELSE 
+        // // 			     CONCAT(CONCAT(A.FACTORY_LOC,'_'), A.REF_PRODID)
+        // // 			 END
+        // // 			AS "SOURCE_ID",
         // //             TO_TIMESTAMP("WEEK_STARTDATE") AS WEEK_DATE,
         // //             TO_NVARCHAR(SUM("TOTAL_QTY")) AS ASMB_REQ,
         // //             TO_NVARCHAR(SUM("COEFFICIENTS")) AS COEFFICIENTS
@@ -9276,7 +9276,7 @@ console.log("aDates", aDates);
         // //             "SCENARIO",
         // //             "MODEL_VERSION",
         // //             "WEEK_STARTDATE"
-                    
+
         // //                `);
         //  let liactcomp = await cds.run(
         //     `           
@@ -9287,7 +9287,7 @@ console.log("aDates", aDates);
         //              CASE
         //             WHEN B.FACTORY_LOC <> A.FACTORY_LOC
         //             THEN
-		// 					 (SELECT MAX(DUMMY_PRODUCTID)
+        // 					 (SELECT MAX(DUMMY_PRODUCTID)
         //                      FROM CP_DUMMY_PRODUCT_LOC D
         //                      WHERE D."LOCATION_ID" = A."FACTORY_LOC"
         //                        AND D."PRODUCT_ID" = A."PRODUCT_ID")
@@ -9322,7 +9322,7 @@ console.log("aDates", aDates);
         //             INNER JOIN V_FACTORYLOC AS B
         //             ON  B.DEMAND_LOC = A.LOCATION_ID
         //             AND B.PRODUCT_ID = A.PRODUCT_ID
-                    
+
         //              WHERE B.FACTORY_LOC =  '` + lilocProd.LOCATION_ID + `'                      
         //                AND A.VERSION =  '` + lilocProd.VERSION + `'
         //                AND A.SCENARIO =  '` + lilocProd.SCENARIO + `'
@@ -9341,8 +9341,8 @@ console.log("aDates", aDates);
         //                         "WEEK_STARTDATE"       
         //                `);
 
-       let liactcomp = await cds.run(
-        `            SELECT  
+        let liactcomp = await cds.run(
+            `            SELECT  
                     "LOCATION_ID",
                     A."FACTORY_LOC",
                     B.FACTORY_LOC AS "FAC_LOC_CONFIG",
@@ -9418,8 +9418,8 @@ console.log("aDates", aDates);
                                 "MODEL_VERSION",
                                 "WEEK_STARTDATE"  `);
 
-// Fetch Dummy Product Component Req
-            let aDummyProdReq = await cds.run(`
+        // Fetch Dummy Product Component Req
+        let aDummyProdReq = await cds.run(`
                    SELECT DISTINCT
                                  TO_TIMESTAMP("CP_ASSEMBLY_REQ"."WEEK_DATE") AS WEEK_DATE,
                                                         "CP_DUMMY_PRODUCT_LOC"."LOCATION_ID",
@@ -9469,194 +9469,194 @@ console.log("aDates", aDates);
                                                         "CP_DUMMY_PRODUCT_LOC"."DUMMY_PRODUCTID" ASC,
                                                         "CP_ASSEMBLY_REQ"."FACTORY_LOC" ASC,
                                                         "CP_ASSEMBLY_REQ"."REF_PRODID" ASC `);
-            if (aDummyProdReq.length > 0) {
-                liactcomp = [...liactcomp, ...aDummyProdReq];
-            }
+        if (aDummyProdReq.length > 0) {
+            liactcomp = [...liactcomp, ...aDummyProdReq];
+        }
 
-console.log("aDummyProdReq", aDummyProdReq[0]);
-console.log(liactcomp[0]);
+        console.log("aDummyProdReq", aDummyProdReq[0]);
+        console.log(liactcomp[0]);
 
 
- let Keys = ['ENTITY_KEY', 'PLANNING_AREA'];
+        let Keys = ['ENTITY_KEY', 'PLANNING_AREA'];
         let distData = GenF.removeDuplicate(aTableData, Keys);
 
- let aMappingData = [];      
+        let aMappingData = [];
         for (var z = 0; z < distData.length; z++) {
-            
+
                 aMappingData = aTableData.filter(e=> e.PLANNING_AREA == distData[z].PLANNING_AREA);
 
-                let sPlan = aMappingData[0].PLANNING_AREA;
-                let lMasterDataType = liParaValue[0].VALUE.toString();
-                let lData = "Nav" + lMasterDataType;
-                let lEntity = "/" + lMasterDataType + "Trans";
-                
-                console.log("sPlan", sPlan);
-                console.log("lData", lData);
-                console.log("lEntity", lEntity);
-                console.log("lMasterDataType", lMasterDataType);
+            let sPlan = aMappingData[0].PLANNING_AREA;
+            let lMasterDataType = liParaValue[0].VALUE.toString();
+            let lData = "Nav" + lMasterDataType;
+            let lEntity = "/" + lMasterDataType + "Trans";
+
+            console.log("sPlan", sPlan);
+            console.log("lData", lData);
+            console.log("lEntity", lEntity);
+            console.log("lMasterDataType", lMasterDataType);
 
         let aCompCoeff = await GenF.mappingData('Component Coefficient', distData[z].PLANNING_AREA,'', liactcomp);
-        if (aCompCoeff.length > 0) {
-        // let aMappingData = await cds.run(`SELECT * FROM "CP_BTP_MAPPING" WHERE "ENTITY_KEY"='Component Coefficient'`);
+            if (aCompCoeff.length > 0) {
+                // let aMappingData = await cds.run(`SELECT * FROM "CP_BTP_MAPPING" WHERE "ENTITY_KEY"='Component Coefficient'`);
         aMappingData.filter((el)=>{
             if(el.TYPE == 'C'){
-                el.MAPPING_FIELD = el.BTP_FIELD
-            }
+                        el.MAPPING_FIELD = el.BTP_FIELD
+                    }
             else if(el.TYPE == 'D'){
-                el.BTP_FIELD = el.MAPPING_FIELD
-            }
-        }) 
-        const requiredFields = aMappingData.filter(item => item.REQUIRED === 1).map(item => item.MAPPING_FIELD);
-         aCompCoeff = aCompCoeff.filter(record => {
-             return requiredFields.every(field => record[field] != null && record[field] != "");
-         });
-         
-        let Keys = Object.keys(aCompCoeff[0]);
-        let requestedAttributesStr = Array.from(Keys).join(',');
+                        el.BTP_FIELD = el.MAPPING_FIELD
+                    }
+                })
+                const requiredFields = aMappingData.filter(item => item.REQUIRED === 1).map(item => item.MAPPING_FIELD);
+                aCompCoeff = aCompCoeff.filter(record => {
+                    return requiredFields.every(field => record[field] != null && record[field] != "");
+                });
 
-        let vKeysReq = Keys;
-            FinalData = GenF.removeDuplicate(aCompCoeff, vKeysReq);
-console.log("FinalData", FinalData[0]);
-        let vTransID = new Date().getTime().toString();
-//         const date = new Date();
-// let newD = new Date(date.setFullYear(date.getFullYear() - 10));
-//             let vTransID = newD.getTime().toString();
-        
+                let Keys = Object.keys(aCompCoeff[0]);
+                let requestedAttributesStr = Array.from(Keys).join(',');
 
-            if (FinalData.length > 5000) {
-                                let iChnk, iChkCounter = 0;
-                                // Initialize Parallel processing
-                                let resUrlPP = "/InitiateParallelProcess?ScenarioID=''&VersionID=''&PlanningArea='" + sPlan + "'&Transactionid='" + vTransID + "'";
-                                try {
-                                    await service.tx(req).post(resUrlPP);
-                                } catch (e) {
-                                    console.log(e);
-                                }
-                                // Divide into multiple arrays with each array length as 5000
-                                chunked = true;
-                                let aData = FinalData;
-                                chunksList = [];
-                                const chunkSize = 5000;
-                                for (let i = 0; i < aData.length; i += chunkSize) {
-                                    const chunk = aData.slice(i, i + chunkSize)
-                                    chunksList.push(chunk);
-                                }
+                let vKeysReq = Keys;
+                FinalData = GenF.removeDuplicate(aCompCoeff, vKeysReq);
+                console.log("FinalData", FinalData[0]);
+                let vTransID = new Date().getTime().toString();
+                //         const date = new Date();
+                // let newD = new Date(date.setFullYear(date.getFullYear() - 10));
+                //             let vTransID = newD.getTime().toString();
+
+
+                if (FinalData.length > 5000) {
+                    let iChnk, iChkCounter = 0;
+                    // Initialize Parallel processing
+                    let resUrlPP = "/InitiateParallelProcess?ScenarioID=''&VersionID=''&PlanningArea='" + sPlan + "'&Transactionid='" + vTransID + "'";
+                    try {
+                        await service.tx(req).post(resUrlPP);
+                    } catch (e) {
+                        console.log(e);
+                    }
+                    // Divide into multiple arrays with each array length as 5000
+                    chunked = true;
+                    let aData = FinalData;
+                    chunksList = [];
+                    const chunkSize = 5000;
+                    for (let i = 0; i < aData.length; i += chunkSize) {
+                        const chunk = aData.slice(i, i + chunkSize)
+                        chunksList.push(chunk);
+                    }
                                 let aTransactionIds =[];
-                                // Process each chunk to IBP
-                                for (iChnk = 0; iChnk < chunksList.length; iChnk++) {
-                                    vTransID = (parseInt(vTransID) + 1).toString();
-                                    aTransactionIds.push(vTransID);
-                                    let oEntryCfgPP = {
-                                        "Transactionid": vTransID,
-                                        "AggregationLevelFieldsString": requestedAttributesStr,
-                                        "VersionID": lilocProd.VERSION
-                                        // "ScenarioID": ""
-                                    }
-                                    oEntryCfgPP[lData] = chunksList[iChnk];
-                                    try {
-                                        req.headers['Application-Interface-Key'] = vAIRKey;
-                                        console.log(req.headers);
-                                        await service.tx(req).post(lEntity, oEntryCfgPP);
-                                        iChkCounter = iChkCounter + 1;
-                                    } catch (err) {
-                                        console.log(err);
-                                        iChkCounter = 0;
-                                        console.log(err.message);
-                                    }
-                                }
-                                // If all are successfull commit the request
-                                let commitFlag = '';
-                               if (iChkCounter == chunksList.length) {
-                                    for (let tid of aTransactionIds) {
-                                            let commitUrl = `/commit?P_TransactionID='${tid}'&$format=json`;
+                    // Process each chunk to IBP
+                    for (iChnk = 0; iChnk < chunksList.length; iChnk++) {
+                        vTransID = (parseInt(vTransID) + 1).toString();
+                        aTransactionIds.push(vTransID);
+                        let oEntryCfgPP = {
+                            "Transactionid": vTransID,
+                            "AggregationLevelFieldsString": requestedAttributesStr,
+                            "VersionID": lilocProd.VERSION
+                            // "ScenarioID": ""
+                        }
+                        oEntryCfgPP[lData] = chunksList[iChnk];
+                        try {
+                            req.headers['Application-Interface-Key'] = vAIRKey;
+                            console.log(req.headers);
+                            await service.tx(req).post(lEntity, oEntryCfgPP);
+                            iChkCounter = iChkCounter + 1;
+                        } catch (err) {
+                            console.log(err);
+                            iChkCounter = 0;
+                            console.log(err.message);
+                        }
+                    }
+                    // If all are successfull commit the request
+                    let commitFlag = '';
+                    if (iChkCounter == chunksList.length) {
+                        for (let tid of aTransactionIds) {
+                            let commitUrl = `/commit?P_TransactionID='${tid}'&$format=json`;
 
-                                            try {
-                                                await service.tx(req).post(commitUrl);
-                                                console.log("Committed Transaction:", tid);
-                                            } catch (e) {
-                                                commitFlag = 'X';
-                                                console.log("Commit failed for Transaction:", tid, e.message);
-                                            }
-                                        }
-                                    // let resUrlPPCommit = "/commit?P_TransactionID='" + vTransID + "'&$format=json";
-                                    
-                                    // try {
-                                    //     await service.tx(req).post(resUrlPPCommit);
-                                    //     lMessage = lMessage + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts;
-                                    //     response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
-                                    // } catch (e) {
-                                    //     response = response + ' ' + 'Export of Component Coefficient is failed for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString()+`. Reason: ${e.message}`;
-                                    //     console.log("Error while committing the parallel processing Component Coefficient is failed for products:"  + sProducts);
-                                    // }
-                                }
+                            try {
+                                await service.tx(req).post(commitUrl);
+                                console.log("Committed Transaction:", tid);
+                            } catch (e) {
+                                commitFlag = 'X';
+                                console.log("Commit failed for Transaction:", tid, e.message);
+                            }
+                        }
+                        // let resUrlPPCommit = "/commit?P_TransactionID='" + vTransID + "'&$format=json";
+
+                        // try {
+                        //     await service.tx(req).post(resUrlPPCommit);
+                        //     lMessage = lMessage + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts;
+                        //     response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
+                        // } catch (e) {
+                        //     response = response + ' ' + 'Export of Component Coefficient is failed for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString()+`. Reason: ${e.message}`;
+                        //     console.log("Error while committing the parallel processing Component Coefficient is failed for products:"  + sProducts);
+                        // }
+                    }
                                 if(commitFlag == 'X'){
                                     response = response + ' ' + 'Export of Component Coefficient is failed for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString()+`. Reason: ${e.message}`;
                                         console.log("Error while committing the parallel processing Component Coefficient is failed for products:"  + sProducts);                                    
-                                } else {
-                                    // Message = lMessage + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts;
-                                        response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
-                                }
-                            }
-                            // If is less that 5000 records
-                            else {
-                              let oEntry = {
-                                    "Transactionid": vTransID,
-                                    "AggregationLevelFieldsString": requestedAttributesStr,
-                                    "VersionID": lilocProd.VERSION,
-                                    "DoCommit": true
-                                    // "ScenarioID": ""
-                                }
-                                oEntry[lData] = FinalData;
-console.log("final", lEntity);
-// console.log("Final oentry", oEntry)
-                                try {
-                                    req.headers['Application-Interface-Key'] = vAIRKey;
-                                    await service.tx(req).post(lEntity, oEntry);
-                                    let resUrl = "/getExportResult?P_EntityName='" + sPlan + "'&P_TransactionID='" + vTransID + "'";
-                                    await service.tx(req).get(resUrl);
-                                    flag = 'X';
-                                    lMessage = lMessage + ' ' + 'Export of  Component Coefficient is successfull for products:' + sProducts;
-                                    response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
+                    } else {
+                        // Message = lMessage + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts;
+                        response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
+                    }
+                }
+                // If is less that 5000 records
+                else {
+                    let oEntry = {
+                        "Transactionid": vTransID,
+                        "AggregationLevelFieldsString": requestedAttributesStr,
+                        "VersionID": lilocProd.VERSION,
+                        "DoCommit": true
+                        // "ScenarioID": ""
+                    }
+                    oEntry[lData] = FinalData;
+                    console.log("final", lEntity);
+                    // console.log("Final oentry", oEntry)
+                    try {
+                        req.headers['Application-Interface-Key'] = vAIRKey;
+                        await service.tx(req).post(lEntity, oEntry);
+                        let resUrl = "/getExportResult?P_EntityName='" + sPlan + "'&P_TransactionID='" + vTransID + "'";
+                        await service.tx(req).get(resUrl);
+                        flag = 'X';
+                        lMessage = lMessage + ' ' + 'Export of  Component Coefficient is successfull for products:' + sProducts;
+                        response = response + ' ' + 'Export of Component Coefficient is successfull for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
                                 } catch(e) {
                                     lMessage = lMessage + ' ' + 'Export of  Component Coefficient failed for products:' + sProducts+`. Reason: ${e.message}`;
                                     let sLog = 'Export of  Component Coefficient failed for products:' + sProducts+`. Reason: ${e.message}`;
                                     response = response + ' ' + 'Export of Component Coefficient is failed for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString()+`. Reason: ${e.message}`;
-                                    aErrorLog.push(sLog);
-                                }
-                            }
+                        aErrorLog.push(sLog);
+                    }
+                }
 
 
-            // let oEntry = {
-            //     "Transactionid": vTransID,
-            //     "AggregationLevelFieldsString": requestedAttributesStr,
-            //     "VersionID": "",
-            //     "DoCommit": true,
-            //     "ScenarioID": ""
-            // }
-            // oEntry[lData] = aCompCoeff;
-            // try {
-            //     req.headers['Application-Interface-Key'] = vAIRKey;
-            //     await service.tx(req).post(lEntity, oEntry);
-            //     let resUrl = "/getExportResult?P_EntityName='" + liParaValue[0].VALUE + "'&P_TransactionID='" + vTransID + "'";
-            //     await service.tx(req).get(resUrl);
-            //     flag = 'X';
-            //     lMessage = lMessage + ' ' + 'Export of  Component Coefficient is successfull for products:' + sProducts;
-            // } catch {
-            //     lMessage = lMessage + ' ' + 'Export of  Component Coefficient failed for products:' + sProducts;
-            //     let sLog = 'Export of  Component Coefficient failed for products:' + sProducts;
-            //     aErrorLog.push(sLog);
-            // }
-        } else {
+                // let oEntry = {
+                //     "Transactionid": vTransID,
+                //     "AggregationLevelFieldsString": requestedAttributesStr,
+                //     "VersionID": "",
+                //     "DoCommit": true,
+                //     "ScenarioID": ""
+                // }
+                // oEntry[lData] = aCompCoeff;
+                // try {
+                //     req.headers['Application-Interface-Key'] = vAIRKey;
+                //     await service.tx(req).post(lEntity, oEntry);
+                //     let resUrl = "/getExportResult?P_EntityName='" + liParaValue[0].VALUE + "'&P_TransactionID='" + vTransID + "'";
+                //     await service.tx(req).get(resUrl);
+                //     flag = 'X';
+                //     lMessage = lMessage + ' ' + 'Export of  Component Coefficient is successfull for products:' + sProducts;
+                // } catch {
+                //     lMessage = lMessage + ' ' + 'Export of  Component Coefficient failed for products:' + sProducts;
+                //     let sLog = 'Export of  Component Coefficient failed for products:' + sProducts;
+                //     aErrorLog.push(sLog);
+                // }
+            } else {
 
-            console.log("FinalData.length", FinalData.length);
-            console.log("liactcomp.length", liactcomp.length);
+                console.log("FinalData.length", FinalData.length);
+                console.log("liactcomp.length", liactcomp.length);
 
-            lMessage = lMessage + ' ' + 'No  Component Coefficient exists on Crtical components for products:' + sProducts;
-            let sLog = 'No  Component Coefficient exists on Crtical components for products:' + sProducts;
-            response = response + ' ' + 'No  Component Coefficient exists on Crtical components for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
-            // aErrorLog.push(sLog);
+                lMessage = lMessage + ' ' + 'No  Component Coefficient exists on Crtical components for products:' + sProducts;
+                let sLog = 'No  Component Coefficient exists on Crtical components for products:' + sProducts;
+                response = response + ' ' + 'No  Component Coefficient exists on Crtical components for products:' + sProducts + " and for " + liParaValue[0].VALUE.toString();
+                // aErrorLog.push(sLog);
+            }
         }
-    }
         // }
         console.log("aErrorLog", aErrorLog);
         if (aErrorLog.length !== 0) { //Success
@@ -9893,7 +9893,7 @@ console.log("final", lEntity);
         let response = '';
         // Get Planning area and Prefix configurations for IBP
         let liParaValue = await GenF.getParameterPrefix();
-        let aTableData = await cds.run(`SELECT * FROM "CP_BTP_MAPPING" WHERE "ENTITY_KEY"='Restriction Capacity'`);
+        let aTableData = await cds.run(`SELECT * FROM "CP_BTP_MAPPING" WHERE "ENTITY_KEY"='Resource Capacity'`);
         let sPlan = aTableData[0].PLANNING_AREA
         let lData = "Nav" + liParaValue[0].VALUE.toString();
         let lEntity = "/" + liParaValue[0].VALUE.toString() + "Trans";
@@ -9982,7 +9982,7 @@ console.log("final", lEntity);
         for (var z = 0; z < distData.length; z++) {
             
                 aMappingData = aTableData.filter(e=> e.PLANNING_AREA == distData[z].PLANNING_AREA);
-        let aRestCap = await GenF.mappingData('Restriction Capacity',distData[z].PLANNING_AREA, '', liactcomp);
+        let aRestCap = await GenF.mappingData('Resource Capacity',distData[z].PLANNING_AREA, '', liactcomp);
          if (aRestCap.length > 0 )  {
         // let aMappingData = await cds.run(`SELECT * FROM "CP_BTP_MAPPING" WHERE "ENTITY_KEY"='Restriction Capacity'`);
         aMappingData.filter((el)=>{
