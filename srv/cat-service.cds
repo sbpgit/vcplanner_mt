@@ -626,6 +626,7 @@ service CatalogService @(impl: './lib/cat-service.js',path: '/catalog') {
     /**
      * Functions
      */
+    function getQueryResponse(QUERY: String) returns String;
     function getMultiBOMODConditionNew(LOCATION_ID: String(4), PRODUCT_ID: String(40), VALID_FROM: String(10), VALID_TO: String(10))                                                                                                                                                                                                     returns String;
     function getAssemblyNew(LOCATION_ID: String(4), PRODUCT_ID: String(40), VALID_FROM: String(10), VALID_TO: String(10))                                                                                                                                                                                                                returns String;
     function getSaleshNew(LOCATION_ID: String(4), REF_PRODID: String, PRODUCT_ID: String, FROM_DATE: Date, TO_DATE: Date)                                                                                                                                                                                                                returns LargeString;
@@ -922,6 +923,8 @@ service CatalogService @(impl: './lib/cat-service.js',path: '/catalog') {
         fileName: String;
         data: String;  
     };
+    function generateSalesForecasetAnalysis(PRODUCT_ID: String, LOCATION_ID: String) returns String;
+
     function uploadRoles(ROLES : LargeString,USER : String(100)) returns String;
     function deleteAssignedRoles(ROLES: String) returns String;
     //get url for chatbot

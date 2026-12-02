@@ -15223,6 +15223,23 @@ module.exports = (srv) => {
 
         return JSON.stringify(groupedFormattedTimezones);
     });
+
+    srv.on("getQueryResponse",async(req)=>{
+        let sQuery = req.data.QUERY;
+        try{
+            if(sQuery && sQuery.trim().toUpperCase().startsWith('SELECT')){
+            let aData = await cds.run(sQuery);
+            return JSON.stringify(aData);
+        }
+        else{
+            return 'Enter Valid Query';
+        }
+        }
+        catch(ex){
+            return ex.message;
+        }
+        
+    })
     //Function to delete table items based on Location & Product
     srv.on("deleteLocProdData", async (req) => {
         let lsresults = {}, responseMessage = "Successfully deleted";
